@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вхід | Piszshop</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Додаткові стилі для форми, якщо вони не прописані у вашому style.css */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+        }
+        .login-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid #a34495;
+            width: 100%;
+            max-width: 400px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #a34495;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        .login-btn:hover {
+            background: #8e3a82;
+        }
+        .reg-link {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+        .reg-link a {
+            color: #a34495;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Piszshop</h1>
+        <nav>
+            <ul>
+                <li><a href="index.html">Головна</a></li>
+                <li><a href="catalog.html">Каталог</a></li>
+                <li><a href="about.html">Про нас</a></li>
+                <li><a href="reviews.html">Відгуки</a></li>
+                <li><a href="contact.html">Контакти</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="login-container">
+            <div class="login-box">
+                <h2>Вхід у кабінет</h2>
+                <form id="loginForm">
+                    <div class="input-group">
+                        <label for="login-email">Email:</label>
+                        <input type="email" id="login-email" placeholder="example@gmail.com" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="login-password">Пароль:</label>
+                        <input type="password" id="login-password" placeholder="********" required>
+                    </div>
+
+                    <button type="submit" class="login-btn">Увійти</button>
+                    <p class="reg-link">Ще не маєте акаунта? <a href="register.html">Зареєструватися</a></p>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script>
+    const loginForm = document.getElementById('loginForm');
+
+    // ТВОЇ ДАНІ АДМІНІСТРАТОРА
+    const ADMIN_EMAIL = "misha.samoilenko.step@gmail.com";
+    const ADMIN_PASS = "99912345Misha!";
+
+    loginForm.onsubmit = function(e) {
+        e.preventDefault();
+
+        const emailInput = document.getElementById('login-email').value.trim().toLowerCase();
+        const passwordInput = document.getElementById('login-password').value;
+
+        // 1. ПЕРЕВІРКА НА АДМІНА
+        if (emailInput === ADMIN_EMAIL && passwordInput === ADMIN_PASS) {
+            localStorage.setItem('isLoggedIn', 'true');
+            localStorage.setItem('userEmail', ADMIN_EMAIL);
+            localStorage.setItem('userFirstName', 'Misha');
+            localStorage.setItem('userLastName', 'Samoilenko');
+            
+            alert("Вітаємо, Адмін! Вхід виконано.");
+            window.location.href = "profile.html"; 
+            return;
+        }
+
+        // 2. ПЕРЕВІРКА У БАЗІ КОРИСТУВАЧІВ (all_users)
+        // Отримуємо масив усіх зареєстрованих людей
+        const users = JSON.parse(localStorage.getItem('all_users')) || [];
+        
+        // Шукаємо користувача за email
+        const user = users.find(u => u.email.toLowerCase() === emailInput);
+
+        if (user) {
+            // Перевіряємо пароль
+            if (user.password === passwordInput) {
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('userEmail', user.email);
+                localStorage.setItem('userFirstName', user.firstName || 'Користувач');
+                localStorage.setItem('userLastName', user.lastName || '');
+                
+                alert("Ви успішно увійшли!");
+                window.location.href = "index.html";
+            } else {
+                alert("Невірний пароль!");
+            }
+        } else {
+            alert("Користувача з таким Email не знайдено! Будь ласка, зареєструйтесь.");
+        }
+    };
+
+    function checkAuth() {
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const authLink = document.getElementById('auth-link');
+        if (isLoggedIn === 'true' && authLink) {
+            authLink.innerHTML = `<a href="profile.html">Мій профіль</a>`;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', checkAuth);
+</script>
+<script>
+    // 1. Отримання ключів
+    function getCartKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `cart_${email}` : 'cart_guest';
+    }
+
+    function getAvatarKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `userAvatar_${email}` : 'userAvatar_guest';
+    }
+
+    // 2. Оновлення навігації та аватара (фіксований розмір)
+    function updateNavigation() {
+        const authLink = document.getElementById('auth-link');
+        if (!authLink) return;
+
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const firstName = localStorage.getItem('userFirstName');
+        const savedAvatar = localStorage.getItem(getAvatarKey());
+
+        if (isLoggedIn === 'true') {
+            const avatarHtml = savedAvatar 
+                ? `<img src="${savedAvatar}" class="header-avatar" alt="Аватар">` 
+                : `<div class="header-avatar-placeholder" style="background:#eee; display:flex; align-items:center; justify-content:center;">👤</div>`;
+
+            authLink.innerHTML = `
+                <a href="profile.html" title="Профіль: ${firstName || ''}" style="text-decoration: none; display: flex; align-items: center;">
+                    ${avatarHtml}
+                </a>`;
+        } else {
+            authLink.innerHTML = `<a href="login.html" style="text-decoration: none; font-weight: bold; color: #a34495;">Вхід</a>`;
+        }
+    }
+
+    // 3. Оновлення лічильника кошика
+    function updateCartDisplay() {
+        const countElement = document.getElementById('cart-count');
+        if (!countElement) return;
+
+        let cartItems = JSON.parse(localStorage.getItem(getCartKey())) || [];
+        const totalQuantity = cartItems.reduce((total, item) => total + (parseInt(item.quantity) || 1), 0);
+
+        if (totalQuantity > 0) {
+            countElement.textContent = totalQuantity;
+            countElement.style.display = 'flex';
+        } else {
+            countElement.style.display = 'none';
+        }
+    }
+
+    // 4. Ініціалізація
+    document.addEventListener('DOMContentLoaded', () => {
+        updateNavigation();
+        updateCartDisplay();
+        
+        const scrollBtn = document.getElementById("scrollToTop");
+        if (scrollBtn) {
+            window.addEventListener('scroll', () => {
+                scrollBtn.style.display = (window.pageYOffset > 300) ? "block" : "none";
+            });
+            scrollBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+
+    window.addEventListener('storage', updateCartDisplay);
+    window.addEventListener('pageshow', updateCartDisplay);
+</script>
+</body>
+</html>

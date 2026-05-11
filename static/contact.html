@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>Контакти</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Зв'яжіться з нами</h1>
+        <nav>
+            <ul>
+                <li><a href="index.html">Головна</a></li>
+                <li><a href="catalog.html">Каталог</a></li>
+                <li><a href="about.html">Про нас</a></li>
+                <li><a href="reviews.html">Відгуки</a></li>
+                <li><a href="contact.html">Контакти</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="user-controls-container">
+    <div id="auth-link"></div>
+
+    <a href="cart.html" class="cart-emoji">
+        🛒 <span class="badge" id="cart-count">0</span>
+    </a>
+</div>
+    <main>
+        <section class="contact-container">
+            <!-- Блок з контактами -->
+            <div class="contact-info">
+                <h2>Наші контакти</h2>
+                <div class="contact-item">
+                    <i class="fas fa-phone"></i>
+                    <a href="tel:+380805553535">+380 80 555 3535</a>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-envelope"></i>
+                    <!-- Пряме посилання на Gmail для надійності на ПК -->
+                    <a id="direct-gmail" href="https://mail.google.com/mail/?view=cm&fs=1&to=misha.samoilenko.step@gmail.com&su=Питання по Piszshop" target="_blank">
+                        misha.samoilenko.step@gmail.com
+                    </a>
+                </div>
+                
+                <div class="social-links">
+                    <a href="https://t.me/posmihuichik" target="_blank" class="social-icon telegram">
+                        <i class="fab fa-telegram"></i>
+                        <span>Telegram</span>
+                    </a>
+                    <a href="https://instagram.com/piszshop" target="_blank" class="social-icon instagram">
+                        <i class="fab fa-instagram"></i>
+                        <span>Instagram</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Форма зворотного зв'язку -->
+            <div class="contact-form">
+                <h2>Напишіть нам</h2>
+                <form action="https://formspree.io/f/xzdovwae" method="POST" id="contactForm">
+                    
+                    <label for="name">Ваше ім'я:</label>
+                    <input type="text" id="name" name="name" placeholder="Введіть ім'я" required>
+
+                    <label for="email">Ваш Email (авторизовано):</label>
+                    <input type="email" id="email" name="_replyto" placeholder="Введіть email" required>
+
+                    <label for="message">Повідомлення:</label>
+                    <textarea id="message" name="message" rows="5" placeholder="Ваше повідомлення..." required></textarea>
+
+                    <button type="submit" id="submitBtn">Відправити замовлення</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer><p>&copy;2024-2026 Piszshop</p></footer>
+    
+    <button id="scrollToTop" title="Нагору">&#8593;</button>
+
+    <script>
+        // --- 1. Логіка прокрутки нагору ---
+        const scrollBtn = document.getElementById("scrollToTop");
+        window.onscroll = function() {
+            if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+                scrollBtn.style.display = "block";
+            } else {
+                scrollBtn.style.display = "none";
+            }
+        };
+        scrollBtn.onclick = function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // --- 2. Логіка кошика ---
+        function updateCartDisplay() {
+            const countElement = document.getElementById('cart-count');
+            let cartItems = JSON.parse(localStorage.getItem('cart')) || [];
+            let totalQuantity = cartItems.length;
+
+            if (totalQuantity > 0) {
+                countElement.textContent = totalQuantity;
+                countElement.style.display = 'block';
+            } else {
+                countElement.style.display = 'none';
+            }
+        }
+
+        // --- 3. Логіка авторизації та заповнення Email ---
+        function checkAuth() {
+            const emailInput = document.getElementById('email');
+            const submitBtn = document.getElementById('submitBtn');
+            const directGmail = document.getElementById('direct-gmail');
+            
+            // Отримуємо дані про користувача (мають бути збережені при вході в login.html)
+            const userEmail = localStorage.getItem('userEmail');
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+
+            if (isLoggedIn === 'true' && userEmail) {
+                // Користувач увійшов: заповнюємо і блокуємо поле
+                emailInput.value = userEmail;
+                emailInput.readOnly = true;
+                emailInput.style.backgroundColor = "#e9e9e9";
+                emailInput.style.cursor = "not-allowed";
+                
+                // Оновлюємо посилання mailto, щоб додати email у тему
+                directGmail.href = `https://mail.google.com/mail/?view=cm&fs=1&to=misha.samoilenko.step@gmail.com&su=Питання від ${userEmail}`;
+            } else {
+                // Користувач не увійшов: блокуємо відправку
+                emailInput.value = "";
+                emailInput.placeholder = "Будь ласка, спочатку увійдіть";
+                emailInput.disabled = true;
+                
+                submitBtn.disabled = true;
+                submitBtn.textContent = "Увійдіть, щоб написати";
+                submitBtn.style.backgroundColor = "#666";
+                submitBtn.style.cursor = "pointer";
+                
+                submitBtn.onclick = function(e) {
+                    e.preventDefault();
+                    window.location.href = "login.html";
+                };
+            }
+        }
+
+        // Викликаємо функції при завантаженні
+        window.onload = function() {
+            updateCartDisplay();
+            checkAuth();
+        };
+    </script>
+    <script>
+    /**
+     * Функція для оновлення навігаційної панелі.
+     * Якщо користувач залогінений, замінює "Вхід" на його ім'я.
+     */
+    function updateNavigation() {
+        // Знаходимо елемент списку, де знаходиться посилання "Вхід"
+        // ВАЖЛИВО: Переконайся, що в HTML у тебе стоїть <li id="auth-link">...</li>
+        const authLink = document.getElementById('auth-link');
+        
+        // Перевіряємо дані в локальному сховищі
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const firstName = localStorage.getItem('userFirstName');
+
+        if (isLoggedIn === 'true' && firstName) {
+            // Якщо користувач увійшов, міняємо вміст <li>
+            authLink.innerHTML = `
+                <div class="user-info-wrapper" style="display: flex; align-items: center; gap: 10px;">
+                    <span style="color: #a34495; font-weight: bold; cursor: default;">
+                        👤 ${firstName}
+                    </span>
+                    <a href="#" id="logoutBtn" style="color: #ff4d4d; font-size: 12px; text-decoration: none;">
+                        (Вийти)
+                    </a>
+                </div>
+            `;
+
+            // Логіка кнопки виходу
+            document.getElementById('logoutBtn').onclick = function(e) {
+                e.preventDefault(); // Щоб сторінка не стрибала вгору при натисканні на #
+                
+                // Видаляємо тільки статус входу та пошту поточного сеансу
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('currentUserEmail'); 
+                
+                // Перезавантажуємо сторінку, щоб меню повернулося до початкового стану
+                window.location.reload(); 
+            };
+        }
+    }
+
+    // Чекаємо повного завантаження структури документа перед запуском скрипта
+    document.addEventListener('DOMContentLoaded', updateNavigation);
+</script>
+<script>
+    /**
+     * 1. ГОЛОВНА НАВІГАЦІЯ ТА АВТОРИЗАЦІЯ
+     * Замінює "Вхід" на клікабельне ім'я користувача, що веде в профіль.
+     */
+    function updateNavigation() {
+        const authLink = document.getElementById('auth-link');
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const firstName = localStorage.getItem('userFirstName');
+
+        if (authLink && isLoggedIn === 'true' && firstName) {
+            // Оновлюємо HTML: ім'я стає посиланням на profile.html
+            authLink.innerHTML = `
+                <div class="user-info-wrapper" style="display: flex; align-items: center; gap: 10px;">
+                    <a href="profile.html" title="Перейти в профіль" style="text-decoration: none; color: #a34495; font-weight: bold; display: flex; align-items: center; gap: 5px;">
+                        👤 ${firstName}
+                    </a>
+                    <a href="#" id="logoutBtn" style="color: #ff4d4d; font-size: 12px; text-decoration: none;">
+                        (Вийти)
+                    </a>
+                </div>
+            `;
+
+            // Логіка кнопки виходу
+            document.getElementById('logoutBtn').onclick = function(e) {
+                e.preventDefault();
+                // Видаляємо статус входу (але залишаємо дані реєстрації)
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('currentUserEmail'); 
+                // Повертаємо на головну
+                window.location.href = "index.html"; 
+            };
+        }
+    }
+
+    /**
+     * 2. ОНОВЛЕННЯ ЛІЧИЛЬНИКА КОШИКА
+     */
+    function updateCartDisplay() {
+        const countElement = document.getElementById('cart-count');
+        if (countElement) {
+            let cartItems = JSON.parse(localStorage.getItem('cart')) || [];
+            let totalQuantity = cartItems.length;
+
+            if (totalQuantity > 0) {
+                countElement.textContent = totalQuantity;
+                countElement.style.display = 'block';
+            } else {
+                countElement.style.display = 'none';
+            }
+        }
+    }
+
+    /**
+     * 3. КНОПКА "НАГОРУ"
+     */
+    function setupScrollToTop() {
+        const scrollBtn = document.getElementById("scrollToTop");
+        if (scrollBtn) {
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 300) {
+                    scrollBtn.style.display = "block";
+                } else {
+                    scrollBtn.style.display = "none";
+                }
+            });
+
+            scrollBtn.onclick = function() {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+        }
+    }
+
+    // ЗАПУСК ВСІХ ФУНКЦІЙ ПРИ ЗАВАНТАЖЕННІ
+    document.addEventListener('DOMContentLoaded', function() {
+        updateNavigation();
+        updateCartDisplay();
+        setupScrollToTop();
+    });
+
+    // Додатковий миттєвий виклик для навігації, щоб уникнути "миготіння" тексту
+    updateNavigation();
+</script>
+<script>
+    // 1. Отримання ключів
+    function getCartKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `cart_${email}` : 'cart_guest';
+    }
+
+    function getAvatarKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `userAvatar_${email}` : 'userAvatar_guest';
+    }
+
+    // 2. Оновлення навігації та аватара (фіксований розмір)
+    function updateNavigation() {
+        const authLink = document.getElementById('auth-link');
+        if (!authLink) return;
+
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const firstName = localStorage.getItem('userFirstName');
+        const savedAvatar = localStorage.getItem(getAvatarKey());
+
+        if (isLoggedIn === 'true') {
+            const avatarHtml = savedAvatar 
+                ? `<img src="${savedAvatar}" class="header-avatar" alt="Аватар">` 
+                : `<div class="header-avatar-placeholder" style="background:#eee; display:flex; align-items:center; justify-content:center;">👤</div>`;
+
+            authLink.innerHTML = `
+                <a href="profile.html" title="Профіль: ${firstName || ''}" style="text-decoration: none; display: flex; align-items: center;">
+                    ${avatarHtml}
+                </a>`;
+        } else {
+    // ЗАМІНІТЬ ЦЕЙ РЯДОК:
+    authLink.innerHTML = `<a href="login.html" class="login-btn">Вхід</a>`;
+}
+    }
+
+    // 3. Оновлення лічильника кошика
+    function updateCartDisplay() {
+        const countElement = document.getElementById('cart-count');
+        if (!countElement) return;
+
+        let cartItems = JSON.parse(localStorage.getItem(getCartKey())) || [];
+        const totalQuantity = cartItems.reduce((total, item) => total + (parseInt(item.quantity) || 1), 0);
+
+        if (totalQuantity > 0) {
+            countElement.textContent = totalQuantity;
+            countElement.style.display = 'flex';
+        } else {
+            countElement.style.display = 'none';
+        }
+    }
+
+    // 4. Ініціалізація
+    document.addEventListener('DOMContentLoaded', () => {
+        updateNavigation();
+        updateCartDisplay();
+        
+        const scrollBtn = document.getElementById("scrollToTop");
+        if (scrollBtn) {
+            window.addEventListener('scroll', () => {
+                scrollBtn.style.display = (window.pageYOffset > 300) ? "block" : "none";
+            });
+            scrollBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+
+    window.addEventListener('storage', updateCartDisplay);
+    window.addEventListener('pageshow', updateCartDisplay);
+</script>
+</body>
+</html>

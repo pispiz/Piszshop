@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мій Кошик | Piszshop</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Стилі для кнопок +/- */
+        .qty-btn {
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            border: 1px solid #ccc;
+            background-color: #ffffff;
+            color: #333;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        /* Ефект при наведенні — кнопки не зникають, стають ледь рожевими */
+        .qty-btn:hover {
+            background-color: #fff0f0;
+            border-color: #ffb3b3;
+            color: #d32f2f;
+            transform: scale(1.05);
+        }
+
+        .qty-btn:active {
+            background-color: #ffe0e0;
+            transform: scale(0.95);
+        }
+
+        /* Фіолетовий колір для суми кожного товару */
+        .item-total-price {
+            color: #a34495;
+            font-weight: bold;
+            min-width: 95px;
+            text-align: right;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="user-controls-container">
+        <div id="auth-link"></div>
+        <a href="cart.html" class="cart-emoji">
+            🛒 <span class="badge" id="cart-count">0</span>
+        </a>
+    </div>
+
+    <header>
+        <nav>
+            <ul>
+                <li><a href="index.html">Головна</a></li>
+                <li><a href="catalog.html">Назад до каталогу</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <main class="cart-container">
+        <h1>Ваше замовлення</h1>
+        <div id="cart-items-list"></div>
+
+        <div class="cart-summary">
+            <button class="clear-btn" onclick="clearCart()" style="background-color: #f0f0f0; color: #333; border: 1px solid #ccc; padding: 10px 20px; border-radius: 8px; cursor: pointer;">Очистити кошик</button>
+            <button class="checkout-btn" onclick="checkout()" style="background-color: black; color: white; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold;">Оформити замовлення</button>
+        </div>
+    </main>
+
+    <button id="scrollToTop" class="scroll-btn">↑</button>
+
+<script>
+    const MAIN_COLOR = "#a34495";
+
+    function getCartKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `cart_${email}` : 'cart_guest';
+    }
+
+    function getAvatarKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `userAvatar_${email}` : 'userAvatar_guest';
+        const cart = JSON.parse(localStorage.getItem(getCartKey())) || [];
+        const totalQty = cart.reduce((total, item) => total + (parseInt(item.quantity) || 1), 0);
+        countElement.textContent = totalQty;
+        countElement.style.display = totalQty > 0 ? 'flex' : 'none';
+    }
+
+    // Відображення товарів з логікою ГРУПУВАННЯ
+    function displayCartItems() {
+        const listContainer = document.getElementById('cart-items-list');
+        if (!listContainer) return;
+
+        let rawCart = JSON.parse(localStorage.getItem(getCartKey())) || [];
+        
+        const groupedCart = [];
+        rawCart.forEach(item => {
+            const existingItem = groupedCart.find(i => i.name === item.name && i.size === item.size);
+            if (existingItem) {
+                existingItem.quantity = (parseInt(existingItem.quantity) || 1) + (parseInt(item.quantity) || 1);
+            } else {
+                groupedCart.push({...item});
+            }
+        });
+
+        localStorage.setItem(getCartKey(), JSON.stringify(groupedCart));
+        
+        if (groupedCart.length === 0) {
+            listContainer.innerHTML = "<p style='text-align:center; padding:40px; color:#666;'>Кошик порожній</p>";
+            updateHeader();
+            return;
+        }
+
+        listContainer.innerHTML = ""; 
+        let totalSum = 0;
+
+        groupedCart.forEach((item, index) => {
+            const quantity = parseInt(item.quantity) || 1;
+            const price = parseFloat(item.price) || 0;
+            const itemTotal = price * quantity;
+            totalSum += itemTotal;
+
+            listContainer.innerHTML += `
+                <div class="cart-item" style="display: flex; align-items: center; padding: 20px; border-bottom: 1px solid #eee; gap: 20px;">
+                    <img src="${item.img}" alt="${item.name}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;">
+                    
+                    <div style="flex-grow: 1;">
+                        <h4 style="margin:0;">${item.name}</h4>
+                        <p style="margin:5px 0; color: #666; font-size: 0.9rem;">Розмір: ${item.size || 'S'}</p>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <button class="qty-btn" onclick="changeQuantity(${index}, -1)">−</button>
+                        <span style="font-weight:bold; min-width:25px; text-align:center; font-size: 1.1rem;">${quantity}</span>
+                        <button class="qty-btn" onclick="changeQuantity(${index}, 1)">+</button>
+                    </div>
+                    
+                    <p class="item-total-price">${itemTotal} грн</p>
+                    <button onclick="removeItem(${index})" style="background: none; border: none; color: red; font-size: 20px; cursor: pointer; padding: 0 10px;">&times;</button>
+                </div>
+            `;
+        });
+
+        listContainer.innerHTML += `
+            <div style="text-align: right; padding: 20px; font-size: 1.2rem; font-weight: bold;">
+                Загальна сума: <span style="color: ${MAIN_COLOR}; font-size: 1.5rem;">${totalSum} грн</span>
+            </div>
+        `;
+        updateHeader();
+    }
+
+    window.changeQuantity = function(index, delta) {
+        let cart = JSON.parse(localStorage.getItem(getCartKey())) || [];
+        if (cart[index]) {
+            cart[index].quantity = (parseInt(cart[index].quantity) || 1) + delta;
+            if (cart[index].quantity <= 0) {
+                if (confirm("Видалити товар з кошика?")) {
+                    cart.splice(index, 1);
+                } else {
+                    cart[index].quantity = 1;
+                }
+            }
+            localStorage.setItem(getCartKey(), JSON.stringify(cart));
+            displayCartItems();
+        }
+    };
+
+    window.removeItem = function(index) {
+        let cart = JSON.parse(localStorage.getItem(getCartKey())) || [];
+        cart.splice(index, 1);
+        localStorage.setItem(getCartKey(), JSON.stringify(cart));
+        displayCartItems();
+    };
+
+    window.clearCart = function() {
+        if (confirm("Очистити весь кошик?")) {
+            localStorage.removeItem(getCartKey());
+            displayCartItems();
+        }
+    };
+
+    window.checkout = function() {
+        const cart = JSON.parse(localStorage.getItem(getCartKey())) || [];
+        if (cart.length === 0) return alert("Ваш кошик порожній!");
+        window.location.href = localStorage.getItem('isLoggedIn') === 'true' ? "checkout.html" : "login.html";
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        displayCartItems();
+        const scrollBtn = document.getElementById("scrollToTop");
+        window.onscroll = () => scrollBtn.style.display = (window.pageYOffset > 300) ? "block" : "none";
+        scrollBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+</script>
+<script>
+    // 1. Отримання ключів
+    function getCartKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `cart_${email}` : 'cart_guest';
+    }
+
+    function getAvatarKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `userAvatar_${email}` : 'userAvatar_guest';
+    }
+
+    // 2. Оновлення навігації та аватара (фіксований розмір)
+    function updateNavigation() {
+        const authLink = document.getElementById('auth-link');
+        if (!authLink) return;
+
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const firstName = localStorage.getItem('userFirstName');
+        const savedAvatar = localStorage.getItem(getAvatarKey());
+
+        if (isLoggedIn === 'true') {
+            const avatarHtml = savedAvatar 
+                ? `<img src="${savedAvatar}" class="header-avatar" alt="Аватар">` 
+                : `<div class="header-avatar-placeholder" style="background:#eee; display:flex; align-items:center; justify-content:center;">👤</div>`;
+
+            authLink.innerHTML = `
+                <a href="profile.html" title="Профіль: ${firstName || ''}" style="text-decoration: none; display: flex; align-items: center;">
+                    ${avatarHtml}
+                </a>`;
+        } else {
+    // ЗАМІНІТЬ ЦЕЙ РЯДОК:
+    authLink.innerHTML = `<a href="login.html" class="login-btn">Вхід</a>`;
+}
+    }
+
+    // 3. Оновлення лічильника кошика
+    function updateCartDisplay() {
+        const countElement = document.getElementById('cart-count');
+        if (!countElement) return;
+
+        let cartItems = JSON.parse(localStorage.getItem(getCartKey())) || [];
+        const totalQuantity = cartItems.reduce((total, item) => total + (parseInt(item.quantity) || 1), 0);
+
+        if (totalQuantity > 0) {
+            countElement.textContent = totalQuantity;
+            countElement.style.display = 'flex';
+        } else {
+            countElement.style.display = 'none';
+        }
+    }
+
+    // 4. Ініціалізація
+    document.addEventListener('DOMContentLoaded', () => {
+        updateNavigation();
+        updateCartDisplay();
+        
+        const scrollBtn = document.getElementById("scrollToTop");
+        if (scrollBtn) {
+            window.addEventListener('scroll', () => {
+                scrollBtn.style.display = (window.pageYOffset > 300) ? "block" : "none";
+            });
+            scrollBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+
+    window.addEventListener('storage', updateCartDisplay);
+    window.addEventListener('pageshow', updateCartDisplay);
+</script>
+</body>
+</html>

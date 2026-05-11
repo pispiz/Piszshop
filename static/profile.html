@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мій профіль | Piszshop</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/croppie/2.6.5/croppie.min.css">
+    <style>
+        .profile-card { 
+            max-width: 450px; 
+            margin: 40px auto; 
+            padding: 25px; 
+            border: 2px solid #a34495; 
+            border-radius: 20px; 
+            background: #fff; 
+            text-align: center; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .profile-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        .tab-link { 
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #eee;
+            background: #f9f9f9;
+            cursor: pointer;
+            border-radius: 10px;
+            font-weight: bold;
+            color: #666;
+            transition: 0.3s;
+        }
+        .tab-link.active {
+            background: #a34495;
+            color: white;
+            border-color: #a34495;
+        }
+
+        #orders-section { width: 100%; display: none; }
+        .order-item-card {
+            text-align: left;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #fafafa;
+        }
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        .order-product {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .order-product img { width: 40px; height: 40px; border-radius: 5px; object-fit: cover; }
+        .status-badge {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .header-avatar {
+            width: 60px !important;
+            height: 60px !important;
+            border-radius: 50% !important;
+            object-fit: cover !important;
+            display: block !important;
+        }
+
+
+        .profile-avatar-big { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid #a34495; margin-bottom: 15px; }
+        .avatar-section { width: 100%; margin: 20px 0; }
+        .avatar-label { font-size: 14px; color: #888; display: block; margin-bottom: 10px; }
+        .avatar-options { display: flex; justify-content: center; gap: 12px; margin-bottom: 15px; }
+        .option-img { width: 45px; height: 45px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: 0.3s; object-fit: cover; }
+        .option-img:hover { border-color: #a34495; transform: scale(1.1); }
+        .option-img.selected { border-color: #a34495; box-shadow: 0 0 5px #a34495; }
+        .upload-label { font-size: 13px; color: #a34495; cursor: pointer; text-decoration: underline; display: block; margin-bottom: 15px; }
+        
+        #upload-demo-container { display: none; width: 100%; max-width: 300px; margin: 0 auto 10px auto; }
+        
+        .rotate-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        .btn-rotate {
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: 0.2s;
+        }
+        .btn-rotate:hover { background: #e0e0e0; }
+
+        .btn-action { width: 100%; max-width: 350px; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; font-size: 16px; margin: 5px auto; }
+        .btn-main { background: #a34495; color: white; }
+        .btn-home { background: #28a745; color: white; }
+        .btn-danger { background: #ff4d4d; color: white; margin-top: 15px; }
+        .btn-cancel { background: #fff; color: #888; border: 1px solid #ddd; }
+        
+        #save-controls { display: none; flex-direction: column; align-items: center; }
+        
+        hr { border: 0; border-top: 1px solid #eee; width: 100%; margin: 15px 0; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Профіль</h1>
+        <nav>
+            <ul>
+                <li><a href="index.html">Головна</a></li>
+                <li><a href="catalog.html">Каталог</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="user-controls-container">
+        <div id="auth-link"></div>
+        <a href="cart.html" class="cart-emoji">
+            🛒 <span class="badge" id="cart-count">0</span>
+        </a>
+    </div>
+
+    <main>
+        <section class="profile-card">
+            <div class="profile-tabs">
+                <button class="tab-link active" onclick="showSection('profile')">Налаштування</button>
+                <button class="tab-link" onclick="showSection('orders')">Мої замовлення</button>
+            </div>
+
+            <div id="profile-settings-section" style="width: 100%;">
+                <img id="profile-img" src="images/default-avatar.jpg" alt="Avatar" class="profile-avatar-big">
+                <h2 id="user-fullname" style="color: #333; margin-bottom: 5px;">Гість</h2>
+                <p id="user-email" style="color: #666; font-size: 15px; margin-bottom: 20px;"></p>
+                
+                <hr>
+
+                <div class="avatar-section">
+                    <span class="avatar-label">Змінити аватарку:</span>
+                    <div class="avatar-options">
+                        <img src="images/1.jpg" class="option-img" onclick="previewStatic('images/1.jpg')">
+                        <img src="images/2.jpg" class="option-img" onclick="previewStatic('images/2.jpg')">
+                        <img src="images/3.jpg" class="option-img" onclick="previewStatic('images/3.jpg')">
+                        <img src="images/4.jpg" class="option-img" onclick="previewStatic('images/4.jpg')">
+                    </div>
+                    
+                    <label for="upload" class="upload-label">Завантажити власне фото</label>
+                    <input type="file" id="upload" accept="image/*" style="display: none;">
+                    
+                    <div id="upload-demo-container">
+                        <div id="upload-demo"></div>
+                        <div class="rotate-controls">
+                            <button class="btn-rotate" onclick="rotate(-90)">↺</button>
+                            <button class="btn-rotate" onclick="rotate(90)">↻</button>
+                        </div>
+                    </div>
+
+                    <div id="save-controls">
+                        <button class="btn-action btn-main" id="confirm-save">Зберегти зміни</button>
+                        <button class="btn-action btn-cancel" onclick="cancelEdit()">Скасувати</button>
+                    </div>
+                </div>
+
+                <hr>
+                <button class="btn-action btn-main" onclick="location.href='settings.html'">Повна інформація та безпека</button>
+            </div>
+
+            <div id="orders-section">
+                <h3 style="margin-bottom: 15px;">Історія покупок</h3>
+                <div id="orders-list-container"></div>
+            </div>
+
+            <button class="btn-action btn-home" onclick="location.href='index.html'">На головну</button>
+            <button class="btn-action btn-danger" id="logout-btn">Вийти з акаунта</button>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/croppie/2.6.5/croppie.min.js"></script>
+    
+    <script>
+        let cropper;
+        let tempAvatarData = null; 
+        const profileImg = document.getElementById('profile-img');
+        const uploadContainer = document.getElementById('upload-demo-container');
+        const uploadDemo = document.getElementById('upload-demo');
+        const saveControls = document.getElementById('save-controls');
+        const confirmSaveBtn = document.getElementById('confirm-save');
+
+        // Функція для отримання унікального ключа аватарки для кожного користувача
+        function getAvatarKey() {
+            const email = localStorage.getItem('userEmail');
+            return email ? `userAvatar_${email}` : 'userAvatar_guest';
+        }
+
+        function showSection(name) {
+            const settings = document.getElementById('profile-settings-section');
+            const orders = document.getElementById('orders-section');
+            const tabs = document.querySelectorAll('.tab-link');
+            tabs.forEach(t => t.classList.remove('active'));
+            if (name === 'orders') {
+                settings.style.display = 'none';
+                orders.style.display = 'block';
+                tabs[1].classList.add('active');
+                displayOrdersHistory();
+            } else {
+                settings.style.display = 'block';
+                orders.style.display = 'none';
+                tabs[0].classList.add('active');
+            }
+        }
+
+        function displayOrdersHistory() {
+            const container = document.getElementById('orders-list-container');
+            if (!container) return;
+
+            const userEmail = localStorage.getItem('userEmail') || 'guest';
+            const isAdmin = (userEmail === 'misha.samoilenko.step@gmail.com');
+            
+            let orders = [];
+            
+            if (isAdmin) {
+                // АДМІН: Збираємо всі замовлення з усіх ключів localStorage
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key.startsWith('orderHistory_')) {
+                        const userOrders = JSON.parse(localStorage.getItem(key)) || [];
+                        // Додаємо email користувача до кожного замовлення, щоб адмін бачив чиє воно
+                        userOrders.forEach(o => o.userOwner = key.replace('orderHistory_', ''));
+                        orders = orders.concat(userOrders);
+                    }
+                }
+                // Сортуємо замовлення за датою (нові зверху)
+                orders.sort((a, b) => new Date(b.date) - new Date(a.date));
+            } else {
+                // ЗВИЧАЙНИЙ ЮЗЕР: Тільки його замовлення
+                const orderKey = `orderHistory_${userEmail}`;
+                orders = JSON.parse(localStorage.getItem(orderKey)) || [];
+            }
+
+            if (orders.length === 0) {
+                container.innerHTML = `<p style="color:#999; margin-top:20px;">Замовлень поки немає</p>`;
+                return;
+            }
+
+            container.innerHTML = orders.map(order => {
+                // Визначаємо стиль статусу
+                const status = order.status || 'В обробці';
+                let statusColor = '#666';
+                if (status === 'Оплачено') statusColor = '#28a745';
+                if (status === 'Відхилено') statusColor = '#dc3545';
+
+                return `
+                <div class="order-item-card" style="border:1px solid #ddd; border-radius:10px; padding:15px; margin-bottom:15px; background: ${isAdmin ? '#fffcf0' : '#fafafa'}">
+                    <div style="display:flex; justify-content:space-between; border-bottom:1px solid #eee; padding-bottom:5px;">
+                        <strong>№${order.id} ${isAdmin ? `<span style="color:#777; font-weight:normal;">(${order.userOwner})</span>` : ''}</strong>
+                        <small>${order.date}</small>
+                    </div>
+                    <div style="margin: 10px 0;">
+                        ${order.items.map(i => `<div style="font-size:13px;">• ${i.name} x${i.quantity}</div>`).join('')}
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+                        <span style="font-weight:bold; color:${statusColor}; font-size:14px;">Статус: ${status}</span>
+                        <strong style="color:#a34495;">${order.total} грн</strong>
+                    </div>
+
+                    ${isAdmin ? `
+                        <div style="margin-top:15px; display:flex; gap:10px; border-top:1px dashed #ccc; padding-top:10px;">
+                            <button onclick="updateOrderStatus('${order.userOwner}', ${order.id}, 'Оплачено')" style="flex:1; background:#28a745; color:white; border:none; padding:5px; border-radius:5px; cursor:pointer;">Оплачено</button>
+                            <button onclick="updateOrderStatus('${order.userOwner}', ${order.id}, 'Відхилено')" style="flex:1; background:#dc3545; color:white; border:none; padding:5px; border-radius:5px; cursor:pointer;">Відхилити</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `}).join('');
+        }
+
+        // Функція для адміна: зміна статусу замовлення
+        window.updateOrderStatus = function(ownerEmail, orderId, newStatus) {
+            const key = `orderHistory_${ownerEmail}`;
+            let orders = JSON.parse(localStorage.getItem(key)) || [];
+            
+            orders = orders.map(order => {
+                if (order.id === orderId) {
+                    order.status = newStatus;
+                }
+                return order;
+            });
+            
+            localStorage.setItem(key, JSON.stringify(orders));
+            displayOrdersHistory(); // Оновити список
+            alert(`Статус замовлення №${orderId} змінено на "${newStatus}"`);
+        };
+        function maskEmail(email) {
+            if (!email) return "Не вказано";
+            const [user, domain] = email.split("@");
+            if (user.length <= 3) return email;
+            return user.substring(0, 3) + "***********@" + domain;
+        }
+
+        function loadProfile() {
+            if (localStorage.getItem('isLoggedIn') !== 'true') {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            saveControls.style.display = 'none';
+            uploadContainer.style.display = 'none';
+            
+            const fileInput = document.getElementById('upload');
+            if (fileInput) fileInput.value = ""; 
+
+            const fname = localStorage.getItem('userFirstName') || "Гість";
+            const lname = localStorage.getItem('userLastName') || "";
+            const email = localStorage.getItem('userEmail') || "";
+            
+            // Завантажуємо аватарку за унікальним ключем
+            const avatar = localStorage.getItem(getAvatarKey());
+            
+            document.getElementById('user-fullname').textContent = fname + " " + lname;
+            document.getElementById('user-email').textContent = maskEmail(email);
+            profileImg.src = avatar || 'images/default-avatar.jpg';
+        }
+
+        function previewStatic(path) {
+            if (cropper) cropper.destroy();
+            uploadContainer.style.display = 'none';
+            profileImg.src = path;
+            tempAvatarData = path;
+            saveControls.style.display = 'flex';
+        }
+
+        function rotate(deg) {
+            if (cropper) {
+                cropper.rotate(deg);
+            }
+        }
+
+        document.getElementById('upload').onchange = function() {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadContainer.style.display = 'block';
+                    saveControls.style.display = 'flex';
+                    tempAvatarData = null;
+                    if (cropper) cropper.destroy();
+                    
+                    cropper = new Croppie(uploadDemo, {
+                        viewport: { width: 150, height: 150, type: 'circle' },
+                        boundary: { width: 250, height: 250 },
+                        showZoomer: true,
+                        enableOrientation: true 
+                    });
+                    cropper.bind({ url: e.target.result });
+                }
+                reader.readAsDataURL(this.files[0]);
+            }
+        };
+
+        function cancelEdit() {
+            saveControls.style.display = 'none';
+            uploadContainer.style.display = 'none';
+            if (cropper) {
+                cropper.destroy();
+                cropper = null; 
+            }
+            document.getElementById('upload').value = "";
+            const savedAvatar = localStorage.getItem(getAvatarKey());
+            profileImg.src = savedAvatar || 'images/default-avatar.jpg';
+        }
+
+        confirmSaveBtn.onclick = function() {
+            if (cropper && uploadContainer.style.display === 'block') {
+                cropper.result({ type: 'base64', size: 'viewport', circle: true }).then(function(base64) {
+                    saveFinal(base64);
+                });
+            } else if (tempAvatarData) {
+                saveFinal(tempAvatarData);
+            }
+        };
+
+        function saveFinal(data) {
+            localStorage.setItem(getAvatarKey(), data);
+            alert("Аватарку збережено!");
+            updateNavigation(); 
+            cancelEdit();
+        }
+
+        document.getElementById('logout-btn').onclick = function() {
+            if (confirm("Ви впевнені, що хочете вийти?")) {
+                localStorage.removeItem('isLoggedIn');
+                window.location.href = "index.html";
+            }
+        };
+
+        // Функції навігації та кошика
+        function getTotalQuantity(cartItems) {
+            return cartItems.reduce((total, item) => total + (parseInt(item.quantity) || 1), 0);
+        }
+
+        function updateNavigation() {
+            const authLink = document.getElementById('auth-link');
+            if (!authLink) return;
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            
+            // Отримуємо аватарку саме поточного юзера для хедера
+            const savedAvatar = localStorage.getItem(getAvatarKey());
+
+            if (isLoggedIn === 'true') {
+                const avatarHtml = savedAvatar 
+                    ? `<img src="${savedAvatar}" class="header-avatar" alt="Avatar">` 
+                    : `<span style="font-size:30px;">👤</span>`;
+                authLink.innerHTML = `<a href="profile.html">${avatarHtml}</a>`;
+            } else {
+                authLink.innerHTML = `<a href="login.html" style="font-weight:bold; color:#a34495;">Вхід</a>`;
+            }
+        }
+
+        function updateCartDisplay() {
+            const countElement = document.getElementById('cart-count');
+            if (!countElement) return;
+            const cartItems = JSON.parse(localStorage.getItem('cart')) || [];
+            const totalQuantity = getTotalQuantity(cartItems);
+            if (totalQuantity > 0) {
+                countElement.textContent = totalQuantity;
+                countElement.style.display = 'flex';
+            } else {
+                countElement.style.display = 'none';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProfile();
+            updateNavigation();
+            updateCartDisplay();
+        });
+    </script>
+<script>
+    // 1. Отримання ключів
+    function getCartKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `cart_${email}` : 'cart_guest';
+    }
+
+    function getAvatarKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `userAvatar_${email}` : 'userAvatar_guest';
+    }
+
+    // 2. Оновлення навігації та аватара (фіксований розмір)
+    function updateNavigation() {
+        const authLink = document.getElementById('auth-link');
+        if (!authLink) return;
+
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const firstName = localStorage.getItem('userFirstName');
+        const savedAvatar = localStorage.getItem(getAvatarKey());
+
+        if (isLoggedIn === 'true') {
+            const avatarHtml = savedAvatar 
+                ? `<img src="${savedAvatar}" class="header-avatar" alt="Аватар">` 
+                : `<div class="header-avatar-placeholder" style="background:#eee; display:flex; align-items:center; justify-content:center;">👤</div>`;
+
+            authLink.innerHTML = `
+                <a href="profile.html" title="Профіль: ${firstName || ''}" style="text-decoration: none; display: flex; align-items: center;">
+                    ${avatarHtml}
+                </a>`;
+        } else {
+            authLink.innerHTML = `<a href="login.html" style="text-decoration: none; font-weight: bold; color: #a34495;">Вхід</a>`;
+        }
+    }
+
+    // 3. Оновлення лічильника кошика
+    function updateCartDisplay() {
+        const countElement = document.getElementById('cart-count');
+        if (!countElement) return;
+
+        let cartItems = JSON.parse(localStorage.getItem(getCartKey())) || [];
+        const totalQuantity = cartItems.reduce((total, item) => total + (parseInt(item.quantity) || 1), 0);
+
+        if (totalQuantity > 0) {
+            countElement.textContent = totalQuantity;
+            countElement.style.display = 'flex';
+        } else {
+            countElement.style.display = 'none';
+        }
+    }
+
+    // 4. Ініціалізація
+    document.addEventListener('DOMContentLoaded', () => {
+        updateNavigation();
+        updateCartDisplay();
+        
+        const scrollBtn = document.getElementById("scrollToTop");
+        if (scrollBtn) {
+            window.addEventListener('scroll', () => {
+                scrollBtn.style.display = (window.pageYOffset > 300) ? "block" : "none";
+            });
+            scrollBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+
+    window.addEventListener('storage', updateCartDisplay);
+    window.addEventListener('pageshow', updateCartDisplay);
+</script>
+</body>
+</html>

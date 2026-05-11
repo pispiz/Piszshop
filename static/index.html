@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Головна | Piszshop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Piszshop</h1>
+        <nav>
+            <ul>
+                <li><a href="index.html">Головна</a></li>
+                <li><a href="catalog.html">Каталог</a></li>
+                <li><a href="about.html">Про нас</a></li>
+                <li><a href="reviews.html">Відгуки</a></li>
+                <li><a href="contact.html">Контакти</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="user-controls-container">
+        <div id="auth-link"></div>
+        <a href="cart.html" class="cart-emoji">
+            🛒 <span class="badge" id="cart-count">0</span>
+        </a>
+    </div>
+
+    <main>
+        <section class="hero">
+            <h2>Твій стиль — твоя впевненість</h2>
+            <p>Працюю з 2024 року. Вже понад 1100 підписників в Instagram!</p>
+            <p>ЦЕЙ САЙТ НЕ Є ПОВНОЦІННОЮ СТОРІНКОЮ ПРОДАЖУ (але якщо дуже хочется, можете задонатити)</p>
+            <img src="images/banner.jpg" alt="Банер нової колекції одягу">
+        </section>
+
+        <article>
+            <h3>Чому обирають нас?</h3>
+            <ul>
+                <li>Понад 100 замовлень виконано</li>
+                <li>Велика кількість позитивних відгуків</li>
+                <li>Швидка доставка по Україні</li>
+            </ul>
+        </article>
+    </main>
+
+    <footer>
+        <p>&copy; 2024-2026 Piszshop.</p>
+    </footer>
+
+    <button id="scrollToTop" title="Нагору">&#8593;</button>
+
+<script>
+    // 1. Отримання ключів
+    function getCartKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `cart_${email}` : 'cart_guest';
+    }
+
+    function getAvatarKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `userAvatar_${email}` : 'userAvatar_guest';
+    }
+
+    // 2. Оновлення навігації та аватара (фіксований розмір)
+    function updateNavigation() {
+        const authLink = document.getElementById('auth-link');
+        if (!authLink) return;
+
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const firstName = localStorage.getItem('userFirstName');
+        const savedAvatar = localStorage.getItem(getAvatarKey());
+
+        if (isLoggedIn === 'true') {
+            const avatarHtml = savedAvatar 
+                ? `<img src="${savedAvatar}" class="header-avatar" alt="Аватар">` 
+                : `<div class="header-avatar-placeholder" style="background:#eee; display:flex; align-items:center; justify-content:center;">👤</div>`;
+
+            authLink.innerHTML = `
+                <a href="profile.html" title="Профіль: ${firstName || ''}" style="text-decoration: none; display: flex; align-items: center;">
+                    ${avatarHtml}
+                </a>`;
+        } else {
+    // ЗАМІНІТЬ ЦЕЙ РЯДОК:
+    authLink.innerHTML = `<a href="login.html" class="login-btn">Вхід</a>`;
+}
+    }
+
+    // 3. Оновлення лічильника кошика
+    function updateCartDisplay() {
+        const countElement = document.getElementById('cart-count');
+        if (!countElement) return;
+
+        let cartItems = JSON.parse(localStorage.getItem(getCartKey())) || [];
+        const totalQuantity = cartItems.reduce((total, item) => total + (parseInt(item.quantity) || 1), 0);
+
+        if (totalQuantity > 0) {
+            countElement.textContent = totalQuantity;
+            countElement.style.display = 'flex';
+        } else {
+            countElement.style.display = 'none';
+        }
+    }
+
+    // 4. Ініціалізація
+    document.addEventListener('DOMContentLoaded', () => {
+        updateNavigation();
+        updateCartDisplay();
+        
+        const scrollBtn = document.getElementById("scrollToTop");
+        if (scrollBtn) {
+            window.addEventListener('scroll', () => {
+                scrollBtn.style.display = (window.pageYOffset > 300) ? "block" : "none";
+            });
+            scrollBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+
+    window.addEventListener('storage', updateCartDisplay);
+    window.addEventListener('pageshow', updateCartDisplay);
+</script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог | Piszshop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Каталог</h1>
+        <nav>
+            <ul>
+                <li><a href="index.html">Головна</a></li>
+                <li><a href="catalog.html" class="active">Каталог</a></li>
+                <li><a href="about.html">Про нас</a></li>
+                <li><a href="reviews.html">Відгуки</a></li>
+                <li><a href="contact.html">Контакти</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="user-controls-container">
+        <div id="auth-link"></div>
+        <a href="cart.html" class="cart-emoji">
+            🛒 <span class="badge" id="cart-count">0</span>
+        </a>
+    </div>
+
+    <main class="catalog-page">
+        <h2 class="section-title">Наші пропозиції</h2>
+        
+        <div class="products-grid" id="catalog-grid"></div>
+
+        <section class="table-section">
+            <div class="table-container">
+                <table class="responsive-table">
+                    <thead>
+                        <tr>
+                            <th>Товар</th>
+                            <th>Ціна</th>
+                            <th>Наявність</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Конфігурація товарів (ID відповідають MySQL)
+        const productConfig = [
+            { id: 1, url: 'pb.html' },
+            { id: 2, url: 'ecko.html' },
+            { id: 3, url: 'sp.html' },
+            { id: 4, url: 'ya.html' }
+        ];
+
+        async function render() {
+            const grid = document.getElementById('catalog-grid');
+            const table = document.getElementById('table-body');
+            
+            grid.innerHTML = '';
+            table.innerHTML = '';
+
+            for (const item of productConfig) {
+        try {
+            const response = await fetch(`/api/product/${item.id}`);
+            const p = await response.json();
+
+            // ДОДАЙТЕ ЦЕЙ БЛОК ПРЯМО ТУТ:
+            if (p.id === 1) {
+                p.name = "PitBull shirt"; // Напишіть назву, яку хочете
+            }
+            if (p.id === 2) {
+                p.name = "Ecko Unltd shirt"; // Приклад зміни для 2 футболки
+            }
+            if (p.id === 3) {
+                p.name = "South Pole shirt"; // Приклад зміни для 3 футболки
+            }
+            if (p.id === 4) {
+                p.name = "Yakuza shirt"; // Приклад зміни для 4 футболки
+            }
+                    // ВАЖЛИВО: Оскільки сервер вже "в середині" папки static,
+                    // ми беремо шлях p.img (наприклад, images/pb1.jpg) ЯК ВІН Є.
+                    const imagePath = p.img; 
+
+                    // Плитка
+                    grid.innerHTML += `
+                        <div class="product-card">
+                            <a href="${item.url}">
+                                <img src="${imagePath}" alt="${p.name}">
+                                <div class="product-info">
+                                    <h3>${p.name}</h3>
+                                    <p class="price">${p.price} грн</p>
+                                    <span class="btn-more">Детальніше</span>
+                                </div>
+                            </a>
+                        </div>
+                    `;
+
+                    // Таблиця
+                    table.innerHTML += `
+                        <tr>
+                            <td>${p.name}</td>
+                            <td>${p.price} грн</td>
+                            <td>В наявності</td>
+                        </tr>
+                    `;
+                } catch (err) {
+                    console.error("Помилка завантаження товару:", err);
+                }
+            }
+        }
+
+        function updateCart() {
+            const count = document.getElementById('cart-count');
+            const email = localStorage.getItem('userEmail');
+            const cartKey = email ? `cart_${email}` : 'cart_guest';
+            const cart = JSON.parse(localStorage.getItem(cartKey)) || [];
+            const total = cart.reduce((acc, item) => acc + (item.quantity || 1), 0);
+            count.textContent = total;
+            count.style.display = total > 0 ? 'flex' : 'none';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            render();
+            updateNavigation();
+            updateCart();
+        });
+    </script>
+    <script>
+    // 1. Отримання ключів
+    function getCartKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `cart_${email}` : 'cart_guest';
+    }
+
+    function getAvatarKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `userAvatar_${email}` : 'userAvatar_guest';
+    }
+
+    // 2. Оновлення навігації та аватара (фіксований розмір)
+    function updateNavigation() {
+        const authLink = document.getElementById('auth-link');
+        if (!authLink) return;
+
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const firstName = localStorage.getItem('userFirstName');
+        const savedAvatar = localStorage.getItem(getAvatarKey());
+
+        if (isLoggedIn === 'true') {
+            const avatarHtml = savedAvatar 
+                ? `<img src="${savedAvatar}" class="header-avatar" alt="Аватар">` 
+                : `<div class="header-avatar-placeholder" style="background:#eee; display:flex; align-items:center; justify-content:center;">👤</div>`;
+
+            authLink.innerHTML = `
+                <a href="profile.html" title="Профіль: ${firstName || ''}" style="text-decoration: none; display: flex; align-items: center;">
+                    ${avatarHtml}
+                </a>`;
+        } else {
+    // ЗАМІНІТЬ ЦЕЙ РЯДОК:
+    authLink.innerHTML = `<a href="login.html" class="login-btn">Вхід</a>`;
+}
+    }
+
+    // 3. Оновлення лічильника кошика
+    function updateCartDisplay() {
+        const countElement = document.getElementById('cart-count');
+        if (!countElement) return;
+
+        let cartItems = JSON.parse(localStorage.getItem(getCartKey())) || [];
+        const totalQuantity = cartItems.reduce((total, item) => total + (parseInt(item.quantity) || 1), 0);
+
+        if (totalQuantity > 0) {
+            countElement.textContent = totalQuantity;
+            countElement.style.display = 'flex';
+        } else {
+            countElement.style.display = 'none';
+        }
+    }
+
+    // 4. Ініціалізація
+    document.addEventListener('DOMContentLoaded', () => {
+        updateNavigation();
+        updateCartDisplay();
+        
+        const scrollBtn = document.getElementById("scrollToTop");
+        if (scrollBtn) {
+            window.addEventListener('scroll', () => {
+                scrollBtn.style.display = (window.pageYOffset > 300) ? "block" : "none";
+            });
+            scrollBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+
+    window.addEventListener('storage', updateCartDisplay);
+    window.addEventListener('pageshow', updateCartDisplay);
+</script>
+</body>
+</html>

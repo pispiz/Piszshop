@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecko Unltd | Piszshop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Piszshop</h1>
+        <nav>
+            <ul>
+                <li><a href="index.html">Головна</a></li>
+                <li><a href="catalog.html">Каталог</a></li>
+                <li><a href="about.html">Про нас</a></li>
+                <li><a href="reviews.html">Відгуки</a></li>
+                <li><a href="contact.html">Контакти</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="user-controls-container">
+        <div id="auth-link"></div>
+        <a href="cart.html" class="cart-emoji">
+            🛒 <span class="badge" id="cart-count">0</span>
+        </a>
+    </div>
+
+    <main class="product-page">
+        <div class="product-container">
+            <div class="product-gallery">
+                <div class="slider-wrapper">
+                    <button class="slider-arrow prev-photo" onclick="moveSlide(-1)">&#10094;</button>
+                    <img src="images/ecko1.jpg" class="main-img" id="current-img">
+                    <button class="slider-arrow next-photo" onclick="moveSlide(1)">&#10095;</button>
+                </div>
+            </div>
+
+            <div class="product-details">
+                <h2>Ecko Unltd shirt</h2>
+                <div class="info-box">
+                    <p class="product-price-large">650 <span>грн</span></p>
+                    <p class="product-desc-premium">Класика вуличного стилю. <br><strong>Зносостійкий принт</strong> та вільний крій.</p>
+                </div>
+                <div class="size-section">
+                    <label for="size-select">Оберіть розмір:</label>
+                    <select id="size-select" class="premium-select">
+                        <option>S</option><option>M</option><option>L</option><option>XL</option>
+                    </select>
+                </div>
+                <button class="btn-black-add" onclick="addToCart('Ecko Unltd shirt', 650, 'images/ecko1.jpg', this)">
+                    ДОДАТИ В КОШИК
+                </button>
+            </div>
+        </div>
+
+        <div class="product-navigation-modern">
+            <a href="pb.html" class="modern-nav-btn">← Попередня</a>
+            <a href="catalog.html" class="modern-nav-btn catalog-btn">У КАТАЛОГ</a>
+            <a href="sp.html" class="modern-nav-btn">Наступна →</a>
+        </div>
+    </main>
+
+    <script>
+        const images = ["images/ecko1.jpg", "images/ecko2.jpg"]; 
+        let currentIdx = 0;
+        function moveSlide(n) {
+            currentIdx = (currentIdx + n + images.length) % images.length;
+            document.getElementById('current-img').src = images[currentIdx];
+        }
+        function getCartKey() { const email = localStorage.getItem('userEmail'); return email ? `cart_${email}` : 'cart_guest'; }
+        function addToCart(name, price, img, btn) {
+            const size = document.getElementById('size-select').value;
+            const cartKey = getCartKey();
+            let cart = JSON.parse(localStorage.getItem(cartKey)) || [];
+            cart.push({ name, price, img, size, quantity: 1 });
+            localStorage.setItem(cartKey, JSON.stringify(cart));
+            if (btn) {
+                const oldText = btn.innerText; btn.innerText = "ДОДАНО В КОШИК"; btn.style.backgroundColor = "#28a745"; btn.disabled = true;
+                setTimeout(() => { btn.style.transition = "all 0.6s ease"; btn.style.backgroundColor = "black"; btn.innerText = oldText; btn.disabled = false; }, 2000);
+            }
+            updateHeader();
+        }
+        function updateHeader() {
+            const authLink = document.getElementById('auth-link');
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const email = localStorage.getItem('userEmail');
+            const avatarKey = email ? `userAvatar_${email}` : 'userAvatar_guest';
+            const savedAvatar = localStorage.getItem(avatarKey);
+            if (authLink && isLoggedIn) authLink.innerHTML = `<a href="profile.html"><img src="${savedAvatar || ''}" style="width:60px; height:60px; border-radius:50%; object-fit:cover; border:none;"></a>`;
+            else authLink.innerHTML = `<a href="login.html" class="login-btn">Вхід</a>`;
+            const count = document.getElementById('cart-count');
+            const cart = JSON.parse(localStorage.getItem(getCartKey())) || [];
+            const total = cart.reduce((t, i) => t + (parseInt(i.quantity) || 1), 0);
+            count.textContent = total; count.style.display = total > 0 ? 'flex' : 'none';
+        }
+        document.addEventListener('DOMContentLoaded', updateHeader);
+    </script>
+    <script>
+    // 1. Отримання ключів
+    function getCartKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `cart_${email}` : 'cart_guest';
+    }
+
+    function getAvatarKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `userAvatar_${email}` : 'userAvatar_guest';
+    }
+
+    // 2. Оновлення навігації та аватара (фіксований розмір)
+    function updateNavigation() {
+        const authLink = document.getElementById('auth-link');
+        if (!authLink) return;
+
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const firstName = localStorage.getItem('userFirstName');
+        const savedAvatar = localStorage.getItem(getAvatarKey());
+
+        if (isLoggedIn === 'true') {
+            const avatarHtml = savedAvatar 
+                ? `<img src="${savedAvatar}" class="header-avatar" alt="Аватар">` 
+                : `<div class="header-avatar-placeholder" style="background:#eee; display:flex; align-items:center; justify-content:center;">👤</div>`;
+
+            authLink.innerHTML = `
+                <a href="profile.html" title="Профіль: ${firstName || ''}" style="text-decoration: none; display: flex; align-items: center;">
+                    ${avatarHtml}
+                </a>`;
+        } else {
+    // ЗАМІНІТЬ ЦЕЙ РЯДОК:
+    authLink.innerHTML = `<a href="login.html" class="login-btn">Вхід</a>`;
+}
+    }
+
+    // 3. Оновлення лічильника кошика
+    function updateCartDisplay() {
+        const countElement = document.getElementById('cart-count');
+        if (!countElement) return;
+
+        let cartItems = JSON.parse(localStorage.getItem(getCartKey())) || [];
+        const totalQuantity = cartItems.reduce((total, item) => total + (parseInt(item.quantity) || 1), 0);
+
+        if (totalQuantity > 0) {
+            countElement.textContent = totalQuantity;
+            countElement.style.display = 'flex';
+        } else {
+            countElement.style.display = 'none';
+        }
+    }
+
+    // 4. Ініціалізація
+    document.addEventListener('DOMContentLoaded', () => {
+        updateNavigation();
+        updateCartDisplay();
+        
+        const scrollBtn = document.getElementById("scrollToTop");
+        if (scrollBtn) {
+            window.addEventListener('scroll', () => {
+                scrollBtn.style.display = (window.pageYOffset > 300) ? "block" : "none";
+            });
+            scrollBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+
+    window.addEventListener('storage', updateCartDisplay);
+    window.addEventListener('pageshow', updateCartDisplay);
+</script>
+</body>
+</html>

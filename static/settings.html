@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Налаштування акаунта | Piszshop</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .settings-box { max-width: 500px; margin: 30px auto; padding: 25px; border: 1px solid #ddd; border-radius: 12px; background: #f9f9f9; }
+        .danger-zone { margin-top: 30px; padding: 15px; border: 1px dashed #ff4d4d; border-radius: 8px; }
+        .input-group { margin-bottom: 15px; }
+        input { width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .btn { width: 100%; padding: 10px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-bottom: 10px; }
+        .btn-save { background: #28a745; color: white; }
+        .btn-delete { background: #ff4d4d; color: white; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Piszshop</h1>
+    </header>
+
+    <main>
+        <div class="settings-box">
+            <h2>🔐 Безпека та дані</h2>
+            <hr>
+            
+            <p><strong>Ваш Email:</strong> <span id="full-email"></span></p>
+            <p><strong>Дата створення:</strong> <span id="creation-date"></span></p>
+
+            <hr>
+            <h3>Змінити пароль</h3>
+            <div class="input-group">
+                <label>Старий пароль:</label>
+                <input type="password" id="old-pass" placeholder="Введіть поточний пароль">
+            </div>
+            <div class="input-group">
+                <label>Новий пароль:</label>
+                <input type="password" id="new-pass" placeholder="Мінімум 6 символів">
+            </div>
+            <button class="btn btn-save" onclick="changePassword()">Оновити пароль</button>
+            <a href="#" onclick="alert('Зверніться в підтримку: support@piszshop.com')" style="font-size: 12px; color: #a34495;">Забули пароль?</a>
+
+            <div class="danger-zone">
+                <h3 style="color: #ff4d4d;">Видалити акаунт</h3>
+                <p style="font-size: 13px;">Це дію неможливо скасувати. Всі ваші дані будуть видалені.</p>
+                <div class="input-group">
+                    <input type="password" id="confirm-delete-pass" placeholder="Введіть пароль для підтвердження">
+                </div>
+                <button class="btn btn-delete" onclick="deleteAccount()">Видалити назавжди</button>
+            </div>
+
+            <button class="btn" onclick="location.href='profile.html'" style="background: #eee;">Назад до профілю</button>
+        </div>
+    </main>
+
+    <script>
+        // При завантаженні виводимо дані
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('isLoggedIn') !== 'true') {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            document.getElementById('full-email').textContent = localStorage.getItem('userEmail');
+            
+            // Якщо дати створення немає (для старих акаунтів), ставимо сьогоднішню
+            if (!localStorage.getItem('accountCreated')) {
+                const now = new Date().toLocaleDateString('uk-UA');
+                localStorage.setItem('accountCreated', now);
+            }
+            document.getElementById('creation-date').textContent = localStorage.getItem('accountCreated');
+        });
+
+        // Функція зміни пароля
+        function changePassword() {
+            const oldPassInput = document.getElementById('old-pass').value;
+            const newPassInput = document.getElementById('new-pass').value;
+            const savedPass = localStorage.getItem('userPassword');
+
+            if (oldPassInput !== savedPass) {
+                alert("Старий пароль невірний!");
+                return;
+            }
+            if (newPassInput.length < 6) {
+                alert("Новий пароль занадто короткий!");
+                return;
+            }
+
+            localStorage.setItem('userPassword', newPassInput);
+            alert("Пароль успішно змінено!");
+            location.reload();
+        }
+
+        // Функція видалення акаунта
+        function deleteAccount() {
+            const passInput = document.getElementById('confirm-delete-pass').value;
+            const savedPass = localStorage.getItem('userPassword');
+
+            if (passInput !== savedPass) {
+                alert("Невірний пароль! Видалення відхилено.");
+                return;
+            }
+
+            if (confirm("Ви впевнені? Всі ваші дані (ім'я, кошик, історія) будуть стерті.")) {
+                localStorage.clear(); // Видаляє абсолютно все
+                alert("Акаунт успішно видалено.");
+                window.location.href = "index.html";
+            }
+        }
+    </script>
+    <script>
+    // 1. Отримання ключів
+    function getCartKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `cart_${email}` : 'cart_guest';
+    }
+
+    function getAvatarKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `userAvatar_${email}` : 'userAvatar_guest';
+    }
+
+    // 2. Оновлення навігації та аватара (фіксований розмір)
+    function updateNavigation() {
+        const authLink = document.getElementById('auth-link');
+        if (!authLink) return;
+
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const firstName = localStorage.getItem('userFirstName');
+        const savedAvatar = localStorage.getItem(getAvatarKey());
+
+        if (isLoggedIn === 'true') {
+            const avatarHtml = savedAvatar 
+                ? `<img src="${savedAvatar}" class="header-avatar" alt="Аватар">` 
+                : `<div class="header-avatar-placeholder" style="background:#eee; display:flex; align-items:center; justify-content:center;">👤</div>`;
+
+            authLink.innerHTML = `
+                <a href="profile.html" title="Профіль: ${firstName || ''}" style="text-decoration: none; display: flex; align-items: center;">
+                    ${avatarHtml}
+                </a>`;
+        } else {
+    // ЗАМІНІТЬ ЦЕЙ РЯДОК:
+    authLink.innerHTML = `<a href="login.html" class="login-btn">Вхід</a>`;
+}
+    }
+
+    // 3. Оновлення лічильника кошика
+    function updateCartDisplay() {
+        const countElement = document.getElementById('cart-count');
+        if (!countElement) return;
+
+        let cartItems = JSON.parse(localStorage.getItem(getCartKey())) || [];
+        const totalQuantity = cartItems.reduce((total, item) => total + (parseInt(item.quantity) || 1), 0);
+
+        if (totalQuantity > 0) {
+            countElement.textContent = totalQuantity;
+            countElement.style.display = 'flex';
+        } else {
+            countElement.style.display = 'none';
+        }
+    }
+
+    // 4. Ініціалізація
+    document.addEventListener('DOMContentLoaded', () => {
+        updateNavigation();
+        updateCartDisplay();
+        
+        const scrollBtn = document.getElementById("scrollToTop");
+        if (scrollBtn) {
+            window.addEventListener('scroll', () => {
+                scrollBtn.style.display = (window.pageYOffset > 300) ? "block" : "none";
+            });
+            scrollBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+
+    window.addEventListener('storage', updateCartDisplay);
+    window.addEventListener('pageshow', updateCartDisplay);
+</script>
+</body>
+</html>

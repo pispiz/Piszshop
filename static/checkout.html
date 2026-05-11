@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оплата замовлення | Piszshop</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .checkout-container {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .total-amount { font-size: 1.8rem; margin: 10px 0; color: #a34495; font-weight: bold; }
+        
+        /* Та сама рамка з попередженням */
+        .payment-alert {
+            background: #fff4f4;
+            border: 2px solid #ff4d4d;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #333;
+            text-align: left;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .payment-alert b { color: #ff4d4d; }
+
+        /* Блок перевірки суми */
+        .verification-block {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px dashed #ccc;
+        }
+        .verification-block label { display: block; margin-bottom: 10px; font-weight: bold; color: #555; }
+        
+        .sum-input {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.2rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            outline: none;
+            transition: 0.3s;
+        }
+        .sum-input:focus { border-color: #a34495; }
+        .sum-input.error { border-color: #ff4d4d; background: #fff8f8; }
+        .sum-input.success { border-color: #28a745; background: #f8fff8; }
+
+        .error-text { color: #ff4d4d; font-size: 12px; margin-top: 5px; display: none; text-align: center; }
+
+        /* Кнопка Monobank */
+        .mono-btn {
+            background-color: #000; color: white; border: none; padding: 18px; border-radius: 12px;
+            font-size: 1.2rem; font-weight: bold; cursor: pointer; width: 100%;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: 0.3s; text-decoration: none;
+            opacity: 0.4;
+            pointer-events: none; /* Вимкнена, поки сума не вірна */
+        }
+        .mono-btn.active { opacity: 1; pointer-events: auto; }
+        .mono-btn:hover { transform: scale(1.02); background-color: #222; }
+
+        .instruction { font-size: 0.85rem; color: #888; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="checkout-container">
+        <h2>Оформлення замовлення</h2>
+        
+        <!-- РАМКА ПОПЕРЕДЖЕННЯ -->
+        <div class="payment-alert">
+            <strong>⚠️ ВАЖЛИВО:</strong><br>
+            В коментарі до платежу в додатку Monobank обов'язково напишіть:<br>
+            <b>1. Ваше Прізвище та Ім'я</b><br>
+            <b>2. Назви товарів: <span id="product-names-hint">...</span></b><br>
+            <small>*Без цієї інформації ми не зможемо ідентифікувати вашу оплату.</small>
+        </div>
+
+        <p>Сума до сплати:</p>
+        <div id="payment-summary" class="total-amount">0 грн</div>
+
+        <!-- БЛОК ВАЛІДАЦІЇ СУМИ -->
+        <div class="verification-block">
+            <label for="sum-verify">Підтвердіть суму оплати (грн):</label>
+            <input type="number" id="sum-verify" class="sum-input" placeholder="Введіть суму замовлення">
+            <div id="error-msg" class="error-text">Сума не збігається! Перевірте вартість замовлення.</div>
+        </div>
+
+        <a href="https://send.monobank.ua/jar/8QRxzGVeQK" id="pay-link" class="mono-btn">
+            <img src="https://www.monobank.com.ua/favicon.ico" style="width:30px;" alt="">
+            Оплатити через monobank
+        </a>
+
+        <div class="instruction">
+            Після кліку замовлення буде збережено, а ви перейдете до оплати.
+        </div>
+        
+        <a href="cart.html" style="display:block; margin-top:25px; color:#a34495; text-decoration:none;">← Повернутися до кошика</a>
+    </div>
+
+<script>
+        // Допоміжна функція для отримання ключа замовлень поточного юзера
+        function getOrderHistoryKey() {
+            const email = localStorage.getItem('userEmail') || 'guest';
+            return `orderHistory_${email}`;
+        }
+
+        const cartKey = (localStorage.getItem('userEmail')) ? `cart_${localStorage.getItem('userEmail')}` : 'cart_guest';
+        const cart = JSON.parse(localStorage.getItem(cartKey)) || [];
+        const totalSum = cart.reduce((sum, item) => sum + (parseFloat(item.price) * (item.quantity || 1)), 0);
+        const productNames = cart.map(item => item.name).join(", ");
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Перевірка на авторизацію (щоб замовлення не було анонімним)
+            if (localStorage.getItem('isLoggedIn') !== 'true') {
+                alert("Будь ласка, увійдіть в акаунт перед оформленням замовлення.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            // 2. Перевірка на порожній кошик
+            if (totalSum === 0 || cart.length === 0) {
+                alert("Ваш кошик порожній.");
+                window.location.href = "catalog.html";
+                return;
+            }
+
+            // Відображаємо дані в інтерфейсі
+            document.getElementById('payment-summary').innerText = `${totalSum} грн`;
+            document.getElementById('product-names-hint').innerText = productNames;
+
+            const sumInput = document.getElementById('sum-verify');
+            const payBtn = document.getElementById('pay-link');
+            const errorMsg = document.getElementById('error-msg');
+
+            // Логіка валідації суми
+            sumInput.addEventListener('input', function() {
+                const enteredValue = parseFloat(this.value);
+                if (enteredValue === totalSum) {
+                    this.classList.remove('error');
+                    this.classList.add('success');
+                    errorMsg.style.display = 'none';
+                    payBtn.classList.add('active'); 
+                } else {
+                    this.classList.add('error');
+                    this.classList.remove('success');
+                    payBtn.classList.remove('active');
+                    if (this.value.length > 0) errorMsg.style.display = 'block';
+                }
+            });
+
+            // Обробка кліку на оплату
+            payBtn.onclick = function(e) {
+                if (!payBtn.classList.contains('active')) {
+                    alert("Спочатку підтвердіть суму замовлення!");
+                    e.preventDefault();
+                    return false;
+                }
+                saveOrderToHistory();
+            };
+        });
+
+        function saveOrderToHistory() {
+            const newOrder = {
+                id: Math.floor(100000 + Math.random() * 900000),
+                date: new Date().toLocaleString('uk-UA'),
+                total: totalSum,
+                items: [...cart],
+                status: "Перевірка оплати"
+            };
+
+            // Зберігаємо в персональну історію користувача
+            const historyKey = getOrderHistoryKey();
+            const orderHistory = JSON.parse(localStorage.getItem(historyKey)) || [];
+            orderHistory.unshift(newOrder);
+            localStorage.setItem(historyKey, JSON.stringify(orderHistory));
+            
+            // Очищення саме того кошика, який належав юзеру
+            localStorage.removeItem(cartKey);
+            
+            // Дозволяємо перехід за посиланням на Monobank (через 1 сек після збереження)
+            alert("Замовлення зафіксовано! Переходимо до оплати в Monobank.");
+        }
+    </script>
+    <script>
+    // 1. Отримання ключів
+    function getCartKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `cart_${email}` : 'cart_guest';
+    }
+
+    function getAvatarKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `userAvatar_${email}` : 'userAvatar_guest';
+    }
+
+    // 2. Оновлення навігації та аватара (фіксований розмір)
+    function updateNavigation() {
+        const authLink = document.getElementById('auth-link');
+        if (!authLink) return;
+
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const firstName = localStorage.getItem('userFirstName');
+        const savedAvatar = localStorage.getItem(getAvatarKey());
+
+        if (isLoggedIn === 'true') {
+            const avatarHtml = savedAvatar 
+                ? `<img src="${savedAvatar}" class="header-avatar" alt="Аватар">` 
+                : `<div class="header-avatar-placeholder" style="background:#eee; display:flex; align-items:center; justify-content:center;">👤</div>`;
+
+            authLink.innerHTML = `
+                <a href="profile.html" title="Профіль: ${firstName || ''}" style="text-decoration: none; display: flex; align-items: center;">
+                    ${avatarHtml}
+                </a>`;
+        } else {
+    // ЗАМІНІТЬ ЦЕЙ РЯДОК:
+    authLink.innerHTML = `<a href="login.html" class="login-btn">Вхід</a>`;
+}
+    }
+
+    // 3. Оновлення лічильника кошика
+    function updateCartDisplay() {
+        const countElement = document.getElementById('cart-count');
+        if (!countElement) return;
+
+        let cartItems = JSON.parse(localStorage.getItem(getCartKey())) || [];
+        const totalQuantity = cartItems.reduce((total, item) => total + (parseInt(item.quantity) || 1), 0);
+
+        if (totalQuantity > 0) {
+            countElement.textContent = totalQuantity;
+            countElement.style.display = 'flex';
+        } else {
+            countElement.style.display = 'none';
+        }
+    }
+
+    // 4. Ініціалізація
+    document.addEventListener('DOMContentLoaded', () => {
+        updateNavigation();
+        updateCartDisplay();
+        
+        const scrollBtn = document.getElementById("scrollToTop");
+        if (scrollBtn) {
+            window.addEventListener('scroll', () => {
+                scrollBtn.style.display = (window.pageYOffset > 300) ? "block" : "none";
+            });
+            scrollBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+
+    window.addEventListener('storage', updateCartDisplay);
+    window.addEventListener('pageshow', updateCartDisplay);
+</script>
+</body>
+</html>

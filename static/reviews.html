@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Відгуки | Piszshop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Що про нас кажуть</h1>
+        <nav>
+            <ul>
+                <li><a href="index.html">Головна</a></li>
+                <li><a href="catalog.html">Каталог</a></li>
+                <li><a href="about.html">Про нас</a></li>
+                <li><a href="reviews.html">Відгуки</a></li>
+                <li><a href="contact.html">Контакти</a></li>
+            </ul>
+        </nav>
+    </header>
+<div class="user-controls-container">
+    <div id="auth-link"></div>
+
+    <a href="cart.html" class="cart-emoji">
+        🛒 <span class="badge" id="cart-count">0</span>
+    </a>
+</div>
+    <main>
+        <!-- Окреме повідомлення з підрахунком (ЗВЕРХУ) -->
+        <div class="reviews-stat-bar">
+            <span>Загальна кількість відгуків: <strong id="reviews-count">0</strong></span>
+        </div>
+
+        <!-- Контейнер для списку відгуків -->
+        <section id="reviews-list">
+            <!-- Статичні відгуки -->
+            <article>
+                <h3>Сергій, м. Запоріжжя</h3>
+                <p>"Стильний шмот за адекватну ціну. Худі м'якеньке, після прання як нове. Респект магазину!"</p>
+            </article>
+            <article>
+                <h3>Тетяна, м. Вінниця</h3>
+                <p>"Замовляла костюм на подарунок. Переживала за терміни, але приїхало дуже швидко. Якість супер!"</p>
+            </article>
+            <article>
+                <h3>Денис, м. Полтава</h3>
+                <p>"Кросівки оригінальної якості, пакування на висоті. Продавець ввічливий, все пояснив. 10/10!"</p>
+            </article>
+            <article>
+                <h3>Юлія, м. Дніпро</h3>
+                <p>"Купувала тут куртку — вживу виглядає навіть краще, ніж на фото. Магазин топ, відправили в день замовлення!"</p>
+            </article>
+            <article>
+                <h3>Андрій, м. Харків</h3>
+                <p>"Прийшов світшот, матеріал дуже приємний на дотик. Все чітко, як в описі. Буду замовляти ще!"</p>
+            </article>
+            <article>
+                <h3>Ірина, м. Одеса</h3>
+                <p>"Замовила джинси, сіли як влиті. Окреме дякую менеджеру за допомогу з вибором розміру. Рекомендую!"</p>
+            </article>
+            <article>
+                <h3>Максим, м. Львів</h3>
+                <p>"Брав футболку з принтом, якість вогонь! Розмір підійшов ідеально. Дякую за швидку доставку!"</p>
+            </article>
+            <article>
+                <h3>Ігор, м. Львів</h3>
+                <p>"Швидко відправили, розмір підійшов ідеально."</p>
+            </article>
+            <article>
+                <h3>Олена, м. Київ</h3>
+                <p>"Замовила худі Thrasher, прийшло як на фото! Продавець топ!"</p>
+            </article>
+        </section>
+
+        <hr>
+
+        <!-- Блок для написання нового відгуку (ПЕРЕНЕСЕНО ВНИЗ) -->
+        <section class="review-form-container">
+            <h3>Залишити відгук</h3>
+            <form id="review-form">
+                <div class="input-group">
+                    <input type="text" id="rev-name" placeholder="Ваше ім'я" required>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="rev-city" placeholder="Ваше місто" required>
+                </div>
+                <div class="input-group">
+                    <textarea id="rev-text" rows="4" placeholder="Напишіть ваш відгук тут..." required></textarea>
+                </div>
+                <button type="submit" class="review-btn">Опублікувати</button>
+            </form>
+        </section>
+
+        <aside>
+            <h4>Ми в Instagram</h4>
+            <p>Шукайте нас за назвою нашого магазину!</p>
+        </aside>
+    </main>
+
+    <footer><p>&copy; 2024-2026 Piszshop</p></footer>
+    
+    <button id="scrollToTop" title="Нагору">&#8593;</button>
+
+    <script>
+        const scrollBtn = document.getElementById("scrollToTop");
+        const reviewForm = document.getElementById('review-form');
+        const reviewsList = document.getElementById('reviews-list');
+        const reviewsCountElem = document.getElementById('reviews-count');
+
+        // Кнопка нагору
+        window.onscroll = function() {
+            if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+                scrollBtn.style.display = "block";
+            } else {
+                scrollBtn.style.display = "none";
+            }
+        };
+        scrollBtn.onclick = function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // Функція оновлення лічильника
+        function updateCounter() {
+            const total = reviewsList.querySelectorAll('article').length;
+            reviewsCountElem.textContent = total;
+        }
+
+        // Функція створення HTML відгуку
+        function renderReview(name, city, text, date) {
+            const newArticle = document.createElement('article');
+            newArticle.innerHTML = `
+                <h3>${name}, м. ${city}</h3>
+                <p>"${text}"</p>
+                <small style="color: gray;">${date}</small>
+            `;
+            // Додаємо на початок списку
+            reviewsList.insertBefore(newArticle, reviewsList.firstChild);
+        }
+
+        // Завантаження збережених відгуків
+        function loadReviews() {
+            const savedReviews = JSON.parse(localStorage.getItem('userReviews')) || [];
+            savedReviews.forEach(rev => {
+                renderReview(rev.name, rev.city, rev.text, rev.date);
+            });
+            updateCounter();
+        }
+
+        // Відправка форми
+        reviewForm.onsubmit = function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('rev-name').value;
+            const city = document.getElementById('rev-city').value;
+            const text = document.getElementById('rev-text').value;
+            const date = new Date().toLocaleString();
+
+            const savedReviews = JSON.parse(localStorage.getItem('userReviews')) || [];
+            savedReviews.push({ name, city, text, date });
+            localStorage.setItem('userReviews', JSON.stringify(savedReviews));
+
+            renderReview(name, city, text, date);
+            updateCounter();
+
+            reviewForm.reset();
+        };
+
+        loadReviews();
+    </script>
+    <script>
+    // Функція для оновлення лічильника на екрані
+    function updateCartDisplay() {
+        const countElement = document.getElementById('cart-count');
+        // Отримуємо кількість з пам'яті браузера (якщо порожньо — 0)
+        let cartItems = JSON.parse(localStorage.getItem('cart')) || [];
+        let totalQuantity = cartItems.length;
+
+        if (totalQuantity > 0) {
+            countElement.textContent = totalQuantity;
+            countElement.style.display = 'block';
+        } else {
+            countElement.style.display = 'none';
+        }
+    }
+
+    // Логіка натискання на кнопку "Додати у кошик"
+    const addBtn = document.getElementById('add-to-cart');
+    if (addBtn) {
+        addBtn.onclick = function() {
+            let cartItems = JSON.parse(localStorage.getItem('cart')) || [];
+            
+            // Отримуємо назву товару з заголовку сторінки (h1)
+            const productName = document.querySelector('h1').textContent;
+            
+            // Додаємо товар у список (масив)
+            cartItems.push(productName);
+            
+            // Зберігаємо назад у пам'ять браузера
+            localStorage.setItem('cart', JSON.stringify(cartItems));
+            
+            // Оновлюємо цифру біля кошика
+            updateCartDisplay();
+
+            // Анімація кнопки для зворотного зв'язку
+            addBtn.textContent = "Додано! ✓";
+            addBtn.style.backgroundColor = "#28a745";
+            setTimeout(() => {
+                addBtn.textContent = "Додати у кошик";
+                addBtn.style.backgroundColor = "#a34495";
+            }, 1000);
+        };
+    }
+
+    // Викликаємо при кожному завантаженні сторінки
+    updateCartDisplay();
+</script>
+<script>
+    /**
+     * Функція для оновлення навігаційної панелі.
+     * Якщо користувач залогінений, замінює "Вхід" на його ім'я.
+     */
+    function updateNavigation() {
+        // Знаходимо елемент списку, де знаходиться посилання "Вхід"
+        // ВАЖЛИВО: Переконайся, що в HTML у тебе стоїть <li id="auth-link">...</li>
+        const authLink = document.getElementById('auth-link');
+        
+        // Перевіряємо дані в локальному сховищі
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const firstName = localStorage.getItem('userFirstName');
+
+        if (isLoggedIn === 'true' && firstName) {
+            // Якщо користувач увійшов, міняємо вміст <li>
+            authLink.innerHTML = `
+                <div class="user-info-wrapper" style="display: flex; align-items: center; gap: 10px;">
+                    <span style="color: #a34495; font-weight: bold; cursor: default;">
+                        👤 ${firstName}
+                    </span>
+                    <a href="#" id="logoutBtn" style="color: #ff4d4d; font-size: 12px; text-decoration: none;">
+                        (Вийти)
+                    </a>
+                </div>
+            `;
+
+            // Логіка кнопки виходу
+            document.getElementById('logoutBtn').onclick = function(e) {
+                e.preventDefault(); // Щоб сторінка не стрибала вгору при натисканні на #
+                
+                // Видаляємо тільки статус входу та пошту поточного сеансу
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('currentUserEmail'); 
+                
+                // Перезавантажуємо сторінку, щоб меню повернулося до початкового стану
+                window.location.reload(); 
+            };
+        }
+    }
+
+    // Чекаємо повного завантаження структури документа перед запуском скрипта
+    document.addEventListener('DOMContentLoaded', updateNavigation);
+</script>
+<script>
+    /**
+     * 1. ГОЛОВНА НАВІГАЦІЯ ТА АВТОРИЗАЦІЯ
+     * Замінює "Вхід" на клікабельне ім'я користувача, що веде в профіль.
+     */
+    function updateNavigation() {
+        const authLink = document.getElementById('auth-link');
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const firstName = localStorage.getItem('userFirstName');
+
+    /**
+     * 2. ОНОВЛЕННЯ ЛІЧИЛЬНИКА КОШИКА
+     */
+    function updateCartDisplay() {
+        const countElement = document.getElementById('cart-count');
+        if (countElement) {
+            let cartItems = JSON.parse(localStorage.getItem('cart')) || [];
+            let totalQuantity = cartItems.length;
+
+            if (totalQuantity > 0) {
+                countElement.textContent = totalQuantity;
+                countElement.style.display = 'block';
+            } else {
+                countElement.style.display = 'none';
+            }
+        }
+    }
+
+    /**
+     * 3. КНОПКА "НАГОРУ"
+     */
+    function setupScrollToTop() {
+        const scrollBtn = document.getElementById("scrollToTop");
+        if (scrollBtn) {
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 300) {
+                    scrollBtn.style.display = "block";
+                } else {
+                    scrollBtn.style.display = "none";
+                }
+            });
+
+            scrollBtn.onclick = function() {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+        }
+    }
+
+    // ЗАПУСК ВСІХ ФУНКЦІЙ ПРИ ЗАВАНТАЖЕННІ
+    document.addEventListener('DOMContentLoaded', function() {
+        updateNavigation();
+        updateCartDisplay();
+        setupScrollToTop();
+    });
+
+    // Додатковий миттєвий виклик для навігації, щоб уникнути "миготіння" тексту
+    updateNavigation();
+</script>
+<script>
+    // 1. Отримання ключів
+    function getCartKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `cart_${email}` : 'cart_guest';
+    }
+
+    function getAvatarKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `userAvatar_${email}` : 'userAvatar_guest';
+    }
+
+    // 2. Оновлення навігації та аватара (фіксований розмір)
+    function updateNavigation() {
+        const authLink = document.getElementById('auth-link');
+        if (!authLink) return;
+
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const firstName = localStorage.getItem('userFirstName');
+        const savedAvatar = localStorage.getItem(getAvatarKey());
+
+        if (isLoggedIn === 'true') {
+            const avatarHtml = savedAvatar 
+                ? `<img src="${savedAvatar}" class="header-avatar" alt="Аватар">` 
+                : `<div class="header-avatar-placeholder" style="background:#eee; display:flex; align-items:center; justify-content:center;">👤</div>`;
+
+            authLink.innerHTML = `
+                <a href="profile.html" title="Профіль: ${firstName || ''}" style="text-decoration: none; display: flex; align-items: center;">
+                    ${avatarHtml}
+                </a>`;
+        } else {
+    // ЗАМІНІТЬ ЦЕЙ РЯДОК:
+    authLink.innerHTML = `<a href="login.html" class="login-btn">Вхід</a>`;
+}
+    }
+
+    // 3. Оновлення лічильника кошика
+    function updateCartDisplay() {
+        const countElement = document.getElementById('cart-count');
+        if (!countElement) return;
+
+        let cartItems = JSON.parse(localStorage.getItem(getCartKey())) || [];
+        const totalQuantity = cartItems.reduce((total, item) => total + (parseInt(item.quantity) || 1), 0);
+
+        if (totalQuantity > 0) {
+            countElement.textContent = totalQuantity;
+            countElement.style.display = 'flex';
+        } else {
+            countElement.style.display = 'none';
+        }
+    }
+
+    // 4. Ініціалізація
+    document.addEventListener('DOMContentLoaded', () => {
+        updateNavigation();
+        updateCartDisplay();
+        
+        const scrollBtn = document.getElementById("scrollToTop");
+        if (scrollBtn) {
+            window.addEventListener('scroll', () => {
+                scrollBtn.style.display = (window.pageYOffset > 300) ? "block" : "none";
+            });
+            scrollBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+
+    window.addEventListener('storage', updateCartDisplay);
+    window.addEventListener('pageshow', updateCartDisplay);
+</script>
+<script>
+    // 1. Отримання ключів
+    function getCartKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `cart_${email}` : 'cart_guest';
+    }
+
+    function getAvatarKey() {
+        const email = localStorage.getItem('userEmail');
+        return email ? `userAvatar_${email}` : 'userAvatar_guest';
+    }
+
+    // 2. Оновлення навігації та аватара (фіксований розмір)
+    function updateNavigation() {
+        const authLink = document.getElementById('auth-link');
+        if (!authLink) return;
+
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const firstName = localStorage.getItem('userFirstName');
+        const savedAvatar = localStorage.getItem(getAvatarKey());
+
+        if (isLoggedIn === 'true') {
+            const avatarHtml = savedAvatar 
+                ? `<img src="${savedAvatar}" class="header-avatar" alt="Аватар">` 
+                : `<div class="header-avatar-placeholder" style="background:#eee; display:flex; align-items:center; justify-content:center;">👤</div>`;
+
+            authLink.innerHTML = `
+                <a href="profile.html" title="Профіль: ${firstName || ''}" style="text-decoration: none; display: flex; align-items: center;">
+                    ${avatarHtml}
+                </a>`;
+        } else {
+    // ЗАМІНІТЬ ЦЕЙ РЯДОК:
+    authLink.innerHTML = `<a href="login.html" class="login-btn">Вхід</a>`;
+}
+    }
+
+    // 3. Оновлення лічильника кошика
+    function updateCartDisplay() {
+        const countElement = document.getElementById('cart-count');
+        if (!countElement) return;
+
+        let cartItems = JSON.parse(localStorage.getItem(getCartKey())) || [];
+        const totalQuantity = cartItems.reduce((total, item) => total + (parseInt(item.quantity) || 1), 0);
+
+        if (totalQuantity > 0) {
+            countElement.textContent = totalQuantity;
+            countElement.style.display = 'flex';
+        } else {
+            countElement.style.display = 'none';
+        }
+    }
+
+    // 4. Ініціалізація
+    document.addEventListener('DOMContentLoaded', () => {
+        updateNavigation();
+        updateCartDisplay();
+        
+        const scrollBtn = document.getElementById("scrollToTop");
+        if (scrollBtn) {
+            window.addEventListener('scroll', () => {
+                scrollBtn.style.display = (window.pageYOffset > 300) ? "block" : "none";
+            });
+            scrollBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+
+    window.addEventListener('storage', updateCartDisplay);
+    window.addEventListener('pageshow', updateCartDisplay);
+</script>
+</body>
+</html>
